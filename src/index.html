@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BA Atlas</title>
+<meta name="claude:search" content="A multi-page, animated study app for business analysis concepts: home dashboard with a learning path, the core concept model, requirement types, stakeholders, six knowledge areas with a page for each of their 30 tasks, competencies, a page for each of 50 techniques, five perspectives, a quiz and a progress page. It looks like a polished mobile learning app with a sidebar or bottom tabs, deep green and coral colours, and scroll animations.">
+<meta name="theme-color" content="#00463c">
+<meta name="description" content="Learn business analysis concepts through an animated, multi-page study app.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f8f5,#061915);--panel:light-dark(#ffffff,#0b231e);--ink:light-dark(#0e1f1b,#e7f1ec);--mute:light-dark(#566a63,#a3b8b0);
+--line:light-dark(#e1e9e4,#1b3831);--card:light-dark(#ffffff,#0d2722);--soft:light-dark(#eef4ec,#10302a);
+--g:#00463c;--g2:light-dark(#00463c,#7fd6b4);--hero:light-dark(#00463c,#00332c);--lime:#e6f5c8;--coral:#ff6f59;--coral2:light-dark(#d23f28,#ff8a78);
+--ok:light-dark(#0f7a52,#6fe0ae);--bad:light-dark(#c2361f,#ff8a78);--h:'Inter Tight','Inter',system-ui,sans-serif;
+--sh:0 1px 2px rgba(10,40,30,.06),0 8px 24px -12px rgba(10,40,30,.18);--side:264px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--h);line-height:1.08;margin:0 0 .45em;letter-spacing:-.01em}
+h1{font-size:clamp(34px,4.8vw,52px);font-weight:800}h2{font-size:clamp(26px,3.2vw,36px)}h3{font-size:clamp(19px,2vw,22px)}
+p{margin:0 0 1em}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px;border-radius:8px}
+.lede{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:64ch}
+.k{color:var(--coral2);font-weight:600;font-size:15px;margin-bottom:8px;display:block}
+.mute{color:var(--mute)}
+
+/* ---------- shell ---------- */
+#side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:30;padding:18px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px var(--h);text-decoration:none;padding:4px 8px 14px}
+.brand svg{width:34px;height:34px;flex:none}
+.sbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:15px;margin-bottom:14px}
+.sbtn kbd{margin-left:auto;font:12px Inter;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+#side nav{overflow-y:auto;flex:1;scrollbar-width:thin}
+.grp{font-size:13px;color:var(--mute);font-weight:600;padding:14px 10px 6px}
+.nl{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:11px;text-decoration:none;font-size:15px;font-weight:500;color:var(--ink);min-height:42px;position:relative}
+.nl svg{width:20px;height:20px;flex:none;color:var(--mute)}
+.nl:hover{background:var(--soft)}
+.nl.on{background:var(--g);color:#fff}.nl.on svg{color:var(--lime)}
+.nl .pc{margin-left:auto;font-size:12px;color:var(--mute);font-weight:600}
+.nl.on .pc{color:var(--lime)}
+.me{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--soft);text-decoration:none;margin-top:10px}
+.me svg{width:44px;height:44px;transform:rotate(-90deg);flex:none}
+.me b{display:block;font:700 15px var(--h)}.me span{font-size:13px;color:var(--mute)}
+
+#top{position:sticky;top:0;z-index:25;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+#top .in{display:flex;align-items:center;gap:10px;min-height:60px;padding:6px max(3vw,16px)}
+.ib{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.ib svg{width:20px;height:20px}
+#back[hidden]{display:none}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);overflow:hidden;white-space:nowrap;flex:1}
+.crumbs a{text-decoration:none;color:var(--mute)}.crumbs a:hover{color:var(--ink)}
+.crumbs b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.crumbs i{font-style:normal;opacity:.5}
+#mt{display:none;font:700 17px var(--h);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msearch{display:none}
+#prog{position:absolute;left:0;bottom:-1px;height:3px;background:var(--coral);width:100%;transform-origin:0 50%;transform:scaleX(0)}
+#main{margin-left:var(--side);min-height:100vh}
+#view{max-width:1180px;margin:0 auto;padding:clamp(20px,3vw,40px) max(3vw,16px) 60px;outline:none}
+#tabs{display:none}
+
+@media(max-width:900px){
+ #side{display:none}#main{margin-left:0}
+ .crumbs{display:none}#mt{display:block}#msearch{display:grid}
+ #tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+ #tabs a,#tabs button{display:grid;justify-items:center;align-content:center;gap:3px;padding:7px 2px;text-decoration:none;font-size:12px;color:var(--mute);min-height:58px;background:none;border:0;position:relative}
+ #tabs svg{width:23px;height:23px}
+ #tabs .on{color:var(--g2);font-weight:600}
+ #tabs .on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--coral)}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+}
+
+/* ---------- page transition ---------- */
+#view.enter{animation:pin .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes pin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---------- common blocks ---------- */
+.hero{border-radius:28px;background:var(--hero);color:#f1f8f4;padding:clamp(24px,4vw,48px);position:relative;overflow:hidden;margin-bottom:28px}
+.hero .lede{color:#cfe3d9}.hero .k{color:var(--lime)}
+.hero.c{background:var(--kc,var(--hero))}
+.hero .big{position:absolute;right:-10px;bottom:-30px;font:800 clamp(120px,20vw,240px)/1 var(--h);color:rgba(255,255,255,.08);pointer-events:none}
+.hero h1,.hero .lede{position:relative}
+.sec{margin:44px 0 18px}
+.sec h2{margin-bottom:6px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--sh)}
+a.card{text-decoration:none;display:block;transition:transform .25s,border-color .25s,box-shadow .25s,opacity .7s}
+a.card:hover{transform:translateY(-3px);border-color:var(--coral)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:99px;font-weight:600;text-decoration:none;border:0;font-size:16px}
+.btn.p{background:var(--coral);color:#1b0b07}
+.btn.s{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn.g{background:var(--g);color:#fff}
+.btn.o{background:none;border:1px solid var(--line);color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:14px;text-decoration:none;min-height:38px}
+a.chip:hover{border-color:var(--coral)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--kc);flex:none;display:inline-block}
+.bar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--coral);width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.learn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:99px;border:2px solid var(--g2);background:none;font-weight:600;color:var(--g2)}
+.learn.done{background:var(--g2);color:var(--bg)}
+.ex{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.ex small{display:block;color:var(--coral2);font-weight:600;font-size:13px;margin-bottom:4px}
+
+/* pager */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:56px;padding-top:24px;border-top:1px solid var(--line)}
+.pager a{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;text-decoration:none;background:var(--card);transition:border-color .2s,transform .2s}
+.pager a:hover{border-color:var(--coral);transform:translateY(-2px)}
+.pager a small{color:var(--mute);font-size:13px}
+.pager a b{font:700 17px/1.25 var(--h)}
+.pager .nx{text-align:right;grid-column:2}
+.done-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:40px;padding:20px;border-radius:20px;background:var(--soft)}
+
+/* home */
+.hhero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;min-height:min(62vh,520px)}
+.hhero h1{font-size:clamp(36px,5vw,58px);line-height:1.02}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+#heroArt{width:100%;max-width:440px;justify-self:center;color:var(--lime)}
+#heroArt svg{width:100%;height:auto;display:block;overflow:visible}
+@media(max-width:760px){.hhero{grid-template-columns:1fr;min-height:0}#heroArt{max-width:280px;order:-1}}
+.path{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.mod{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.mod .n{width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--g2)}
+.mod .n svg{width:24px;height:24px}
+.mod b{font:700 17px var(--h);display:block}
+.mod .d{font-size:14px;color:var(--mute);display:block;margin-bottom:8px}
+.mod.fin .n{background:var(--g);color:var(--lime)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.stats b{display:block;font:800 clamp(34px,4.4vw,52px)/1 var(--h);color:var(--g2)}
+.stats span{color:var(--mute);font-size:14px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:last-child{grid-column:1/-1}}
+.cont{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.cont .t{flex:1 1 220px}
+
+/* hexagon */
+.hx .edge{stroke:currentColor;stroke-opacity:.28;stroke-width:1.5;fill:none;stroke-dasharray:4 7;animation:flow 6s linear infinite}
+.hx .ring{fill:none;stroke:currentColor;stroke-opacity:.2}
+.hx .nd circle{fill:var(--nf,#0b5a4d);stroke:var(--lime);stroke-width:2;transition:fill .4s}
+.hx .nd text{fill:#f4faf6;font:600 15px var(--h);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.hx .nd{cursor:pointer;transform-box:fill-box;transform-origin:center;animation:bob 5s ease-in-out infinite}
+.hx .nd:nth-child(2n){animation-delay:-2.5s}
+.hx .ctr{fill:var(--cf,var(--lime));font:800 22px var(--h);text-anchor:middle;dominant-baseline:middle}
+.hx .ctr2{fill:currentColor;opacity:.75;font:500 12px Inter;text-anchor:middle}
+.hx .nd.on circle{fill:var(--coral);stroke:#fff}
+.hx .edge.on{stroke:var(--coral);stroke-opacity:1;stroke-width:2.5;stroke-dasharray:none}
+@keyframes flow{to{stroke-dashoffset:-110}}@keyframes bob{50%{transform:translateY(-6px)}}
+
+/* core story */
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.stick{position:sticky;top:90px;height:min(74vh,540px);display:grid;place-items:center;--nf:var(--g);--cf:var(--g2)}
+.stick svg{width:100%;max-width:470px;height:auto;overflow:visible}
+.step{min-height:68vh;display:flex;flex-direction:column;justify-content:center;padding:20px 0;opacity:.3;transition:opacity .5s}
+.step.on{opacity:1}
+.step h3{font-size:clamp(28px,3.4vw,40px)}
+.step .def{font-size:19px;font-weight:500}
+@media(max-width:900px){.story{grid-template-columns:1fr}.stick{top:62px;height:34vh;z-index:2;background:var(--bg);margin-inline:-16px;border-bottom:1px solid var(--line);display:flex;justify-content:center;align-items:center}.stick svg{width:auto;max-width:100%;height:calc(34vh - 16px)}.step{min-height:60vh}}
+
+/* requirements */
+.layer{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:center;padding:20px 22px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.layer h3{margin:0}.layer p{margin:0}.layer .eg{color:var(--mute);font-size:15px;margin-top:6px}
+.layer.l1{background:var(--g);color:#eef7f2;border:0}.layer.l1 .eg{color:#bcd8cb}
+.layer.l2{margin-inline-start:4%}.layer.l3{margin-inline-start:8%}.layer.l4{margin-inline-start:12%}
+.subs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.subs div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px}
+@media(max-width:700px){.layer{grid-template-columns:1fr;gap:6px}.layer.l2,.layer.l3,.layer.l4{margin-inline-start:0}.subs{grid-template-columns:1fr}}
+.rd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:stretch}
+.rd ul{margin:0;padding-left:18px;color:var(--mute)}
+.rd .arr{display:grid;place-items:center;color:var(--coral2)}
+.rd .arr svg{width:46px;height:46px;animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.rd{grid-template-columns:1fr}}
+.term b{font:700 18px var(--h);display:block;margin-bottom:4px}.term p{margin:0;color:var(--mute);font-size:15px}
+
+/* people */
+.pp b{font:700 18px var(--h);display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.pp b i{font-style:normal;width:40px;height:40px;border-radius:12px;background:var(--g);color:var(--lime);display:grid;place-items:center;font-size:14px;flex:none}
+.pp p{margin:0;font-size:15px;color:var(--mute)}
+
+/* areas */
+a.kac{color:#fff;background:var(--kc);border:0;min-height:200px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.kac em{font:800 64px/1 var(--h);font-style:normal;opacity:.25;position:absolute;right:14px;top:8px}
+.kac b{font:700 21px/1.15 var(--h);margin-top:auto}
+.kac span{font-size:14px;opacity:.9}
+.kac .bar{background:rgba(255,255,255,.22)}.kac .bar i{background:#fff}
+.flow{display:grid;gap:10px}
+.flow .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:center}
+.flow .row a{color:#fff;background:var(--kc);border-radius:16px;padding:16px;text-decoration:none;font:700 16px/1.2 var(--h);text-align:center;position:relative}
+.flow .main a:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;transform:translate(50%,-50%);color:var(--coral2);font-size:22px}
+.flow .sup{grid-template-columns:1fr;gap:8px}
+.flow .sup a{background:var(--soft);color:var(--ink);border:1px dashed var(--mute);display:flex;align-items:center;gap:10px;text-align:left;font-weight:600}
+@media(max-width:620px){.flow .row{grid-template-columns:1fr}.flow .main a:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-11px;transform:translate(50%,50%)}}
+.tlist{display:grid;gap:10px}
+a.tli{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px}
+.tli .id{font:800 18px var(--h);color:#fff;background:var(--kc);border-radius:12px;width:54px;height:54px;display:grid;place-items:center}
+.tli b{font:700 18px/1.25 var(--h);display:block}
+.tli span span{font-size:15px;color:var(--mute)}
+.tli .ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:15px}
+.tli .ck.y{background:var(--g2);border-color:var(--g2);color:var(--bg)}
+
+/* task page */
+.io{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center}
+.io .col{display:grid;gap:8px}
+.io .col small{font-size:13px;font-weight:600;color:var(--mute)}
+.io .col span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:500;box-shadow:var(--sh)}
+.io .o span{border-color:var(--kc);border-width:2px}
+.io .mid{display:grid;justify-items:center;gap:6px}
+.io .node{width:96px;height:96px;border-radius:28px;background:var(--kc);color:#fff;display:grid;place-items:center;font:800 24px var(--h);box-shadow:0 0 0 8px color-mix(in srgb,var(--kc) 18%,transparent);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 16px color-mix(in srgb,var(--kc) 6%,transparent)}}
+.io .ar{width:70px;height:14px;color:var(--coral2)}
+.io .ar .fl2{stroke-dasharray:6 6;animation:flow 2s linear infinite}
+@media(max-width:700px){.io{grid-template-columns:1fr}.io .mid{grid-auto-flow:column;align-items:center}.io .ar{width:44px}}
+.steps{counter-reset:s;display:grid;gap:10px;padding:0;margin:0}
+.steps li{list-style:none;counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--kc,var(--g2));font:800 16px var(--h);display:grid;place-items:center}
+.minis{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.minis a{flex:none;padding:10px 14px;border-radius:14px;border:1px solid var(--line);text-decoration:none;font-size:14px;background:var(--card);max-width:230px}
+.minis a.on{background:var(--kc);color:#fff;border-color:var(--kc)}
+.minis a b{display:block;font:700 13px var(--h);opacity:.8}
+
+/* competencies */
+.cg h3{display:flex;align-items:center;gap:10px}
+.cg h3 i{font-style:normal;font:800 14px var(--h);background:var(--coral);color:#1b0b07;border-radius:8px;padding:3px 8px}
+.cg p{color:var(--mute);font-size:15px}
+.bars{display:grid;gap:7px}
+.bars div{position:relative;padding:8px 12px;border-radius:10px;font-size:14px;overflow:hidden;background:var(--soft)}
+.bars div::before{content:"";position:absolute;inset:0;background:var(--lime);transform-origin:0 50%;transform:scaleX(var(--w,0));transition:transform 1.1s cubic-bezier(.2,.8,.2,1);opacity:.85}
+.bars div span{position:relative}
+:root[data-theme=dark] .bars div::before{opacity:.16}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bars div::before{opacity:.16}}
+
+/* techniques */
+.tools{display:grid;gap:12px;margin-bottom:16px}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;padding:0 16px;background:var(--card);min-height:52px;box-shadow:var(--sh)}
+.search svg{flex:none;color:var(--mute)}
+.search input{border:0;background:none;font:inherit;font-size:16px;color:var(--ink);flex:1;outline:none;min-height:48px}
+.fl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.fl::-webkit-scrollbar{display:none}
+.fl button{flex:none;min-height:42px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;display:flex;align-items:center;gap:7px}
+.fl button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+a.tc{display:flex;flex-direction:column;gap:8px;min-height:170px}
+.tc b{font:700 17px/1.25 var(--h)}
+.tc p{margin:0;color:var(--mute);font-size:14px;flex:1}
+.tc .ds{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--mute)}
+.tc .ds i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.tc.done{border-color:var(--g2)}
+.tc .lt{width:30px;height:30px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font:800 14px var(--h);color:var(--g2)}
+.tc.done .lt{background:var(--g2);color:var(--bg)}
+.ug{display:grid;gap:10px}
+.ug a{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;min-height:48px}
+.ug a:hover{border-color:var(--coral)}
+.ug a i{font-style:normal;font:700 14px var(--h);color:var(--mute)}
+
+/* perspectives */
+.pin{position:relative;margin-inline:calc(-1 * max(3vw,16px))}
+.pin .sk{position:sticky;top:62px;height:calc(100vh - 62px);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px max(3vw,16px) 22px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.pin.drive .track{scroll-snap-type:none}
+.pcd{flex:none;width:min(84vw,500px);scroll-snap-align:center;background:var(--hero);color:#eef7f2;border-radius:26px;padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;gap:10px}
+.pcd .n{font:800 52px/1 var(--h);color:var(--lime)}
+.pcd h3{font-size:clamp(24px,3vw,32px);color:#fff;margin:0}
+.pcd p{color:#cfe3d9;margin:0}
+.pcd ul{margin:4px 0 0;padding-left:18px;color:#e3efe8;font-size:15px}
+.pnav{display:flex;gap:10px;align-items:center;padding:0 max(3vw,16px)}
+.pnav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px}
+.pdots{display:flex;gap:6px;margin-left:8px}
+.pdots i{width:24px;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.pdots i.on{background:var(--coral)}
+@media(max-width:900px){.pin .sk{height:calc(100vh - 126px)}}
+
+/* quiz */
+.qz{max-width:760px;margin:0 auto}
+.qtop{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-bottom:12px}
+.qq{font:700 clamp(21px,2.5vw,26px)/1.25 var(--h);margin:18px 0}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;min-height:54px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px;transition:transform .2s,border-color .2s;display:flex;gap:12px;align-items:center}
+.opts button em{font-style:normal;width:28px;height:28px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font:700 13px var(--h);flex:none}
+.opts button:hover:not(:disabled){transform:translateX(4px);border-color:var(--g2)}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.why{margin-top:14px;color:var(--mute);min-height:1.6em}
+.score{font:800 80px/1 var(--h);color:var(--g2)}
+
+/* progress page */
+.bring{width:150px;height:150px;transform:rotate(-90deg);flex:none}
+.bring circle{transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.prow b{font-weight:600;display:flex;align-items:center;gap:10px}
+.prow>span{font-size:14px;color:var(--mute);text-align:right}
+
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:60;display:none}
+#sheet.open{display:block}
+#sheet .sc{position:absolute;inset:0;background:rgba(2,20,16,.55);opacity:0;transition:opacity .3s}
+#sheet .pn{position:absolute;left:50%;top:max(8vh,20px);width:min(640px,calc(100% - 24px));max-height:80vh;overflow:auto;transform:translate(-50%,-14px) scale(.98);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;background:var(--panel);border-radius:22px;padding:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+#sheet.show .sc{opacity:1}#sheet.show .pn{transform:translate(-50%,0);opacity:1}
+@media(max-width:900px){#sheet .pn{top:auto;bottom:0;width:100%;border-radius:24px 24px 0 0;max-height:88vh;transform:translate(-50%,100%);opacity:1;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}#sheet.show .pn{transform:translate(-50%,0)}}
+.sres{display:grid;gap:4px;margin-top:12px}
+.sres a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;text-decoration:none;padding:10px 12px;border-radius:12px}
+.sres a:hover,.sres a:focus{background:var(--soft)}
+.sres a i{font-style:normal;width:32px;height:32px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font:700 12px var(--h);color:var(--g2)}
+.sres small{display:block;color:var(--mute);font-size:13px}
+.more{display:grid;gap:4px}
+
+/* reveal */
+.js [data-r]{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1),border-color .25s;transition-delay:var(--d,0s)}
+.js [data-r=l]{transform:translateX(-34px)}.js [data-r=s]{transform:scale(.94)}
+.js [data-r].in{opacity:1;transform:none}
+.js a.card[data-r].in:hover{transform:translateY(-3px);transition-delay:0s}
+footer{margin-left:var(--side);padding:24px max(3vw,16px) 40px;color:var(--mute);font-size:13px}
+footer p{max-width:1180px;margin:0 auto}
+@media(max-width:900px){footer{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js [data-r]{opacity:1;transform:none}.step{opacity:1}}
+</style>
+</head>
+<body>
+<aside id="side">
+ <a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#00463c"/><path d="M16 5l9.5 5.5v11L16 27l-9.5-5.5v-11z" fill="none" stroke="#e6f5c8" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="#ff6f59"/></svg>BA Atlas</a>
+ <button class="sbtn" data-search><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search<kbd>/</kbd></button>
+ <nav id="snav" aria-label="Pages"></nav>
+ <a class="me" href="#progress"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="rc" cx="22" cy="22" r="18" fill="none" stroke="var(--coral)" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg><div><b>My progress</b><span id="rt">0 learned</span></div></a>
+</aside>
+
+<div id="main">
+ <header id="top"><div class="in">
+  <button class="ib" id="back" aria-label="Back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="crumbs" id="crumbs"></div>
+  <div id="mt">BA Atlas</div>
+  <button class="ib" id="msearch" data-search aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+ </div><div id="prog"></div></header>
+ <main id="view" tabindex="-1"></main>
+</div>
+<footer><p>BA Atlas is an independent study aid. It summarises ideas from <i>A Guide to the Business Analysis Body of Knowledge® (BABOK® Guide) v3</i> in its own words and is not affiliated with or endorsed by IIBA®. BABOK® and IIBA® are registered trademarks of the International Institute of Business Analysis.</p></footer>
+
+<nav id="tabs" aria-label="Main">
+ <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</a>
+ <a href="#areas" data-tab="areas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Areas</a>
+ <a href="#techniques" data-tab="techniques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 6l4 4-9 9H5v-4z"/><path d="M12 8l4 4"/></svg>Techniques</a>
+ <a href="#quiz" data-tab="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg>Quiz</a>
+ <button id="moreBtn" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+</nav>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Dialog"><div class="sc" id="shx"></div><div class="pn" id="shb"></div></div>
+
+<script>
+{
+document.documentElement.classList.add('js');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+/* ================= data ================= */
+const CORE=[
+ {n:'Change',d:'The act of transformation in response to a need.',a:'What kind of change is this, and what will be different afterwards?',x:'Introduce mobile order-ahead in 40 stores, with a new pickup workflow for baristas.'},
+ {n:'Need',d:'A problem or opportunity to be addressed.',a:'What problem are we solving or what opportunity are we taking, and why now?',x:'Morning queues are so long that customers walk out; competitors already take orders through an app.'},
+ {n:'Solution',d:'A specific way of satisfying one or more needs in a context.',a:'Which option satisfies the need best within our constraints?',x:'A mobile app, an in-store order screen and a pickup shelf, instead of simply hiring more staff.'},
+ {n:'Stakeholder',d:'A group or individual with a relationship to the change, the need or the solution.',a:'Who is affected, who decides, and who must take part?',x:'Customers, baristas, store managers, the payments provider, IT support and the marketing team.'},
+ {n:'Value',d:'The worth, importance or usefulness of something to a stakeholder within a context.',a:'What value will each stakeholder get, and how will we measure it?',x:'Shorter waits for customers, more orders per hour for stores, and data on buying habits for marketing.'},
+ {n:'Context',d:'The circumstances that influence, are influenced by, and help explain the change.',a:'What surrounds the change: culture, technology, rules, timing?',x:'Peak-hour patterns, the existing till system, card-payment regulations and how many customers use smartphones.'}];
+const REQ=[
+ {n:'Business requirements',d:'Goals, objectives and outcomes that explain why a change is being started. They describe the needs of the enterprise as a whole, not of any one group.',e:'Reduce the average morning wait from 9 to 4 minutes within six months.'},
+ {n:'Stakeholder requirements',d:'What a particular stakeholder or group needs. They act as a bridge between business requirements and solution requirements.',e:'Regular customers need to collect their order without joining the queue.'},
+ {n:'Solution requirements',d:'The capabilities and qualities a solution must have to meet the stakeholder requirements. They guide how the solution is built.',e:'',sub:[['Functional','What the solution must be able to do: its behaviour and the information it manages. Example: the app lets a customer choose a pickup time slot.'],['Non-functional','The conditions under which the solution must keep working or qualities it must have, also called quality of service requirements. Example: an order reaches the store screen within 3 seconds.']]},
+ {n:'Transition requirements',d:'Temporary capabilities needed to move from the current state to the future state. They are no longer needed once the change is complete.',e:'Train every barista on the pickup workflow and migrate loyalty points before launch.'}];
+const TERMS=[
+ ['Business analysis information','Everything BAs gather, create, analyse and share: elicitation results, requirements, designs, models, plans and more.'],
+ ['Design','A usable representation of a solution, such as a mock-up, a process model or a data model.'],
+ ['Enterprise','A system of one or more organisations and the solutions they use to pursue a shared set of goals.'],
+ ['Organisation','An autonomous group of people under one manager or board, working towards common goals.'],
+ ['Plan','A proposal for doing something: the events, dependencies, sequence, schedule, resources and stakeholders involved.'],
+ ['Requirement','A usable representation of a need, at any level of detail and in any form.'],
+ ['Risk','The effect of uncertainty on the value of a change, a solution or the enterprise.']];
+const PEOPLE=[
+ ['Business analyst','Elicits, analyses and communicates. Is always a stakeholder in the work they lead.','BA'],
+ ['Customer','Uses, or may use, the enterprise\'s products and services, and may have rights or obligations under contract.','Cu'],
+ ['Domain subject matter expert','Has deep knowledge of a business area or topic relevant to the need or solution.','DS'],
+ ['End user','Directly interacts with the solution day to day.','EU'],
+ ['Implementation subject matter expert','Knows how to design and build the solution, for example a developer, architect or trainer.','IS'],
+ ['Operational support','Keeps the solution running from day to day, for example a help desk or operations team.','OS'],
+ ['Project manager','Plans and manages the work to deliver the solution within its scope, time, cost and quality.','PM'],
+ ['Regulator','Defines and enforces standards, internal or external, that the change must follow.','Re'],
+ ['Sponsor','Starts the effort, defines the need and authorises the work and the budget.','Sp'],
+ ['Supplier','An outside provider of products or services, bound by a contract.','Su'],
+ ['Tester','Checks that the solution meets the requirements and quality standards.','Te']];
+const KA=[
+ {id:3,c:'#0b5c4f',n:'Business Analysis Planning and Monitoring',s:'Planning and monitoring',d:'Organises and coordinates the BA work itself: the approach, how to engage stakeholders, governance, information management and continuous improvement. Its outputs guide every other knowledge area.',t:[
+  ['3.1','Plan Business Analysis Approach','Define a suitable method for doing BA work on this change.',['Needs'],['Business analysis approach'],['Planning approach: predictive, adaptive or a mix','Formality and level of detail of deliverables','Which BA activities are needed','Timing of the work','Complexity and risk','Acceptance of the approach by stakeholders']],
+  ['3.2','Plan Stakeholder Engagement','Plan how to build and keep effective working relationships with stakeholders.',['Needs','Business analysis approach'],['Stakeholder engagement approach'],['Stakeholder analysis: roles, attitudes, decision-making authority, level of power or influence','Planned collaboration with each group','Communication needs: what, when, how and how often']],
+  ['3.3','Plan Business Analysis Governance','Define how decisions about requirements and designs are made: reviews, change control, approvals and prioritisation.',['Business analysis approach','Stakeholder engagement approach'],['Governance approach'],['Decision making: who decides, who is consulted, how disputes escalate','Change control process','Prioritisation approach','Plan for approvals']],
+  ['3.4','Plan Business Analysis Information Management','Decide how BA information will be organised, stored, traced and accessed.',['Business analysis approach','Governance approach','Stakeholder engagement approach'],['Information management approach'],['Organisation of BA information','Level of abstraction for each audience','Traceability approach','Plan for requirements reuse','Storage and access','Requirements attributes such as source, priority and status']],
+  ['3.5','Identify Business Analysis Performance Improvements','Assess how well BA work is going and plan improvements where needed.',['Business analysis approach','Performance objectives (external)'],['Business analysis performance assessment'],['Performance analysis','Assessment measures: accuracy, timeliness, stakeholder satisfaction and more','Analyse results','Recommend actions for improvement: preventive, corrective or improvement']]]},
+ {id:4,c:'#2457a6',n:'Elicitation and Collaboration',s:'Elicitation and collaboration',d:'Draws information out of stakeholders and other sources, confirms it, shares it, and keeps people working together. Elicitation is not a single phase; it happens again and again throughout the change.',t:[
+  ['4.1','Prepare for Elicitation','Understand the scope of an elicitation activity, choose techniques and arrange materials and people.',['Needs','Stakeholder engagement approach'],['Elicitation activity plan'],['Understand the scope of elicitation','Select elicitation techniques','Set up logistics','Secure supporting material','Prepare stakeholders']],
+  ['4.2','Conduct Elicitation','Draw out, explore and identify information relevant to the change.',['Elicitation activity plan'],['Elicitation results (unconfirmed)'],['Three kinds of elicitation: collaborative, research and experiments','Guide the elicitation activity towards its goal','Capture elicitation outcomes']],
+  ['4.3','Confirm Elicitation Results','Check gathered information for accuracy and consistency with other information.',['Elicitation results (unconfirmed)'],['Elicitation results (confirmed)'],['Compare against source information','Compare against other elicitation results to find conflicts and gaps']],
+  ['4.4','Communicate Business Analysis Information','Give stakeholders a shared understanding of BA information.',['Business analysis information','Stakeholder engagement approach'],['Business analysis information (communicated)'],['Decide the objective and format of each package: formal documents, informal documents or presentations','Communicate the package in a group, one-to-one or by email and other means']],
+  ['4.5','Manage Stakeholder Collaboration','Encourage stakeholders to work towards a common goal.',['Stakeholder engagement approach','Business analysis performance assessment'],['Stakeholder engagement'],['Gain agreement on commitments of time and resources','Monitor stakeholder engagement: participation and performance','Keep collaboration open, so problems surface early']]]},
+ {id:5,c:'#6a4aa5',n:'Requirements Life Cycle Management',s:'Life cycle management',d:'Manages requirements and designs from the first idea to retirement: tracing them, keeping them current, ranking them, assessing changes and getting agreement.',t:[
+  ['5.1','Trace Requirements','Keep requirements and designs at different levels aligned, and manage how a change at one level affects the others.',['Requirements','Designs'],['Requirements (traced)','Designs (traced)'],['Level of formality, weighing value against effort','Relationships: derive, depends (necessity or effort), satisfy, validate','Traceability repository']],
+  ['5.2','Maintain Requirements','Keep requirements accurate and consistent through and beyond the change, and allow reuse.',['Requirements','Designs'],['Requirements (maintained)','Designs (maintained)'],['Maintain requirements as they change','Maintain attributes','Reuse requirements in other solutions']],
+  ['5.3','Prioritize Requirements','Rank requirements and designs by relative importance.',['Requirements','Designs'],['Requirements (prioritized)','Designs (prioritized)'],['Basis for prioritisation: benefit, penalty, cost, risk, dependencies, time sensitivity, stability, regulatory or policy compliance','Challenges: non-negotiable demands, unrealistic trade-offs','Continual prioritisation as things change']],
+  ['5.4','Assess Requirements Changes','Evaluate what a proposed change to requirements or designs would mean.',['Proposed change','Requirements','Designs'],['Requirements change assessment','Designs change assessment'],['Assessment formality','Impact analysis: benefit, cost, impact, schedule, urgency','Impact resolution: approve, modify, reject or defer']],
+  ['5.5','Approve Requirements','Obtain agreement so BA work or solution construction can continue.',['Requirements (verified)','Designs'],['Requirements (approved)','Designs (approved)'],['Understand stakeholder roles in approval','Manage conflicts and issues','Gain consensus','Track and communicate approval decisions']]]},
+ {id:6,c:'#b0422e',n:'Strategy Analysis',s:'Strategy analysis',d:'Works with stakeholders to identify a need of strategic or tactical importance, then shapes the change that addresses it: current state, future state, risks and the strategy to get there.',t:[
+  ['6.1','Analyze Current State','Understand why the enterprise needs to change, and what the change would affect directly or indirectly.',['Elicitation results','Needs'],['Current state description','Business requirements'],['Business needs and their root causes','Organisational structure and culture','Capabilities and processes','Technology and infrastructure','Policies','Business architecture','Internal assets','External influencers: industry, competitors, customers, suppliers, politics, technology, macroeconomics']],
+  ['6.2','Define Future State','Determine the conditions that must exist to meet the business need.',['Business requirements'],['Business objectives','Future state description','Potential value'],['Business goals and SMART objectives','Scope of the solution space','Constraints','Future structure, culture, capabilities, processes, technology, policies and assets','Identify assumptions','Potential value']],
+  ['6.3','Assess Risks','Understand the unwanted consequences that internal and external forces could have during the transition or in the future state, and recommend a course of action.',['Business objectives','Elicitation results (confirmed)','Influences','Potential value','Requirements (prioritized)'],['Risk analysis results'],['Unknowns','Constraints, assumptions and dependencies','Negative impact to value','Risk tolerance: risk-averse, neutral or risk-seeking','Recommendation: pursue, pursue with mitigation, or do not pursue']],
+  ['6.4','Define Change Strategy','Develop and assess other ways to make the change, then choose the recommended one.',['Current state description','Future state description','Risk analysis results','Stakeholder engagement approach'],['Change strategy','Solution scope'],['Solution scope','Gap analysis','Enterprise readiness assessment','Change strategy, including the opportunity cost of options','Transition states and release planning']]]},
+ {id:7,c:'#0f6a86',n:'Requirements Analysis and Design Definition',s:'Analysis and design',d:'Turns elicitation results into well-formed requirements and designs: modelling, verifying, validating, structuring them as a whole, defining design options and recommending the solution with the most value.',t:[
+  ['7.1','Specify and Model Requirements','Analyse, combine and refine elicitation results into requirements and designs.',['Elicitation results (any state)'],['Requirements (specified and modelled)'],['Model requirements: matrices and diagrams covering people and roles, rationale, activity flow, capability, and data and information','Analyse requirements','Represent requirements and their attributes','Use the right level of abstraction for each audience']],
+  ['7.2','Verify Requirements','Check that requirements and designs meet quality standards and are fit for their purpose.',['Requirements (specified and modelled)'],['Requirements (verified)'],['Quality characteristics: atomic, complete, consistent, concise, feasible, unambiguous, testable, prioritised, understandable','Verification activities','Checklists']],
+  ['7.3','Validate Requirements','Check that all requirements and designs line up with the business requirements and support delivering value.',['Requirements (specified and modelled)'],['Requirements (validated)'],['Identify assumptions','Define measurable evaluation criteria','Evaluate alignment with the solution scope']],
+  ['7.4','Define Requirements Architecture','Make sure the requirements together support each other and fully meet the objectives.',['Information management approach','Requirements (any state)','Solution scope'],['Requirements architecture'],['Requirements viewpoints and views','Template architectures','Completeness','Relate and verify requirements relationships','Business analysis information architecture']],
+  ['7.5','Define Design Options','Define the solution approach, find improvement opportunities, allocate requirements and describe options that achieve the future state.',['Change strategy','Requirements (validated, prioritized)','Requirements architecture'],['Design options'],['Solution approaches: create, purchase, or a combination','Identify improvement opportunities: efficiency, information access, new capabilities','Allocate requirements to solution components and releases','Describe design options']],
+  ['7.6','Analyze Potential Value and Recommend Solution','Estimate the potential value of each design option and identify the most suitable one.',['Potential value','Design options'],['Solution recommendation'],['Expected benefits','Expected costs','Determine value for each stakeholder','Assess design options and recommend a solution']]]},
+ {id:8,c:'#56711c',n:'Solution Evaluation',s:'Solution evaluation',d:'Measures how a solution, or part of one, is actually performing against the value it should deliver, finds what limits that value, and recommends actions to increase it.',t:[
+  ['8.1','Measure Solution Performance','Define performance measures and use the data to judge how effective the solution is.',['Business objectives','Implemented solution (external)'],['Solution performance measures'],['Define performance measures: quantitative and qualitative','Validate performance measures with stakeholders','Collect performance measures: volume, sample size, frequency, timing']],
+  ['8.2','Analyze Performance Measures','Gain insight into the solution\'s performance relative to the value it should bring.',['Potential value','Solution performance measures'],['Solution performance analysis'],['Solution performance compared with desired value','Risks','Trends','Accuracy','Performance variances']],
+  ['8.3','Assess Solution Limitations','Find the factors inside the solution that stop it from delivering its full value.',['Implemented solution (external)','Solution performance analysis'],['Solution limitation'],['Identify dependencies between internal solution components','Investigate solution problems','Impact assessment']],
+  ['8.4','Assess Enterprise Limitations','Find how factors outside the solution are limiting the value it delivers.',['Current state description','Implemented (or constructed) solution (external)','Solution performance analysis'],['Enterprise limitation'],['Enterprise culture assessment','Stakeholder impact analysis','Organisational structure changes','Operational assessment']],
+  ['8.5','Recommend Actions to Increase Solution Value','Understand the gap between potential and actual value and recommend how to close it.',['Enterprise limitation','Solution limitation'],['Recommended actions'],['Adjust solution performance measures','Recommendations: do nothing, organisational change, reduce interface complexity, eliminate redundancy, avoid waste, identify additional capabilities, retire the solution']]]}];
+const COMP=[
+ ['Analytical thinking and problem solving','Making sense of complex information and finding the real problem.',['Creative thinking','Decision making','Learning','Problem solving','Systems thinking','Conceptual thinking','Visual thinking']],
+ ['Behavioural characteristics','Qualities that earn the trust and respect of stakeholders.',['Ethics','Personal accountability','Trustworthiness','Organisation and time management','Adaptability']],
+ ['Business knowledge','Understanding of business, the industry, the organisation and its solutions.',['Business acumen','Industry knowledge','Organisation knowledge','Solution knowledge','Methodology knowledge']],
+ ['Communication skills','Sending and receiving messages so they are understood.',['Verbal communication','Non-verbal communication','Written communication','Listening']],
+ ['Interaction skills','Working with people to reach shared outcomes.',['Facilitation','Leadership and influencing','Teamwork','Negotiation and conflict resolution','Teaching']],
+ ['Tools and technology','Software that supports BA work and collaboration.',['Office productivity tools','Business analysis tools','Communication tools']]];
+const TECH=[
+ ['Acceptance and Evaluation Criteria','Acceptance criteria state the conditions a solution must meet to be accepted. Evaluation criteria are the measures used to compare options and choose between them.','Write criteria that can be tested, and agree them before work starts.'],
+ ['Backlog Management','Keep an ordered list of remaining work items, refined and re-ranked often so the most valuable items are always ready next.','Items near the top are small and detailed; items further down can stay coarse.'],
+ ['Balanced Scorecard','A strategic performance tool that balances measures across four views: financial, customer, internal business process, and learning and growth.','Link each objective to a measure, a target and an initiative.'],
+ ['Benchmarking and Market Analysis','Compare practices with peers or leaders, and study customers, competitors and market trends to find opportunities.','Benchmarking looks at how others do it; market analysis looks at what the market wants.'],
+ ['Brainstorming','A group produces many ideas quickly, without judging them, then groups them into themes for analysis.','Separate idea generation from evaluation.'],
+ ['Business Capability Analysis','Maps what the business is able to do, independent of how, and rates each capability for performance and value so the change can focus where it matters.','Capability maps stay stable even when processes and systems change.'],
+ ['Business Cases','Justify a course of action by comparing its benefits with its costs, risks and alternatives, and make a recommendation.','A good case states the need, the options considered and how success will be measured.'],
+ ['Business Model Canvas','A one-page model of how an enterprise creates, delivers and captures value, in nine blocks: customer segments, value propositions, channels, customer relationships, revenue streams, key resources, key activities, key partnerships and cost structure.','Useful for spotting where a change touches the business model.'],
+ ['Business Rules Analysis','Identify, express, check and organise the rules that shape daily business behaviour and decisions. Rules are either definitional (how things are known) or behavioural (what people must do).','Keep rules separate from processes so they can change on their own.'],
+ ['Collaborative Games','Structured, game-like exercises such as product box, affinity map or fishbowl that help a group build shared understanding.','A facilitator keeps the game focused on its goal.'],
+ ['Concept Modelling','Organises the vocabulary of a domain: its key nouns and the verb phrases that connect them, so people communicate consistently.','Ideal before data modelling or writing business rules.'],
+ ['Data Dictionary','Standard definitions of data elements: their meaning, format, allowed values and aliases.','Gives everyone one shared meaning for each data element.'],
+ ['Data Flow Diagrams','Show where data comes from, which processes transform it, where it is stored and where it goes.','Draw them in levels, from a context view down to detail.'],
+ ['Data Mining','Analyse large data sets to find useful patterns: descriptive, diagnostic or predictive.','Start from the decision you want to support, not from the data.'],
+ ['Data Modelling','Describe the entities or classes in a domain, their attributes and how they relate, at a conceptual, logical or physical level.','Examples include entity-relationship and class diagrams.'],
+ ['Decision Analysis','Formally compare alternatives under uncertainty using criteria, weights, decision trees, matrices and expected value.','Make trade-offs explicit, so the decision can be explained.'],
+ ['Decision Modelling','Show how repeatable business decisions are made, combining data, knowledge and rules, for example with decision tables or trees.','Best for frequent, rule-based decisions.'],
+ ['Document Analysis','Elicit information by reviewing existing material: policies, manuals, reports, contracts and system documentation.','A fast start before interviews, but documents may be out of date.'],
+ ['Estimation','Forecast cost, effort or duration using approaches such as top-down, bottom-up, parametric, analogous, three-point, expert judgement or Delphi.','Always state the range and confidence, not only one number.'],
+ ['Financial Analysis','Assess financial viability using cost of change, total cost of ownership, value realisation, net present value, internal rate of return, payback period and return on investment.','Run a sensitivity analysis to see which assumptions matter most.'],
+ ['Focus Groups','A moderated group, typically 6 to 12 people, shares impressions, preferences and needs about a product, service or idea.','Good for attitudes and reactions; poor for detailed requirements.'],
+ ['Functional Decomposition','Break processes, systems or deliverables into smaller parts that can be analysed separately.','Stop decomposing when the parts are clear enough to act on.'],
+ ['Glossary','Defines the key terms of a business domain so every stakeholder uses words the same way.','Start one early and keep it maintained.'],
+ ['Interface Analysis','Identify where, what, why, when, how and for whom information is exchanged between solution components or across the solution boundary.','Covers user, system and business-to-business interfaces.'],
+ ['Interviews','Ask an individual or group relevant questions and record the answers, in a structured or unstructured way.','Plan your questions, listen actively and confirm what you heard.'],
+ ['Item Tracking','Record issues, concerns, decisions, risks and actions, assign owners and follow them until resolved.','Each item needs an owner, a status and a due date.'],
+ ['Lessons Learned','Capture what went well, what did not and what to change, at the end of a phase or project.','Hold them during the work too, not only at the end.'],
+ ['Metrics and Key Performance Indicators (KPIs)','Measure the performance of solutions and other things that matter to stakeholders, against targets.','A good indicator is clear, relevant, economical, adequate and quantifiable.'],
+ ['Mind Mapping','Capture thoughts and ideas in a non-linear diagram branching out from a central topic, using words, colour and images.','Great for exploring a topic quickly as a group.'],
+ ['Non-Functional Requirements Analysis','Define how well the solution must perform: availability, compatibility, reliability, security, usability, performance, scalability, maintainability and more.','Make every quality measurable, for example "within 2 seconds".'],
+ ['Observation','Watch people do their work, actively or passively, to understand how it really happens.','Reveals tacit knowledge and workarounds that people forget to mention.'],
+ ['Organizational Modelling','Describe roles, responsibilities and reporting lines, for example with org charts and functional, market-oriented or matrix models.','Helps find decision makers and handoffs.'],
+ ['Prioritization','Rank items by grouping (high, medium, low), ranking, time-boxing or budgeting, or negotiation. MoSCoW is a common example.','Agree the basis for ranking before ranking.'],
+ ['Process Analysis','Assess a process for efficiency and effectiveness: gaps, bottlenecks, waste and value-adding steps, for example with SIPOC or value stream mapping.','Measure the current process before redesigning it.'],
+ ['Process Modelling','A standard graphical model of how work flows: activities, events, decisions and roles, for example a flowchart, swimlanes or BPMN.','The foundation for process analysis.'],
+ ['Prototyping','Build an early model of the solution, throw-away or evolutionary, low or high fidelity, to elicit and validate needs.','Wireframes, storyboards and proofs of concept are all prototypes.'],
+ ['Reviews','Evaluate a work product, by inspection, formal or informal walkthrough, single-issue review, desk check or pass-around.','State the objective of the review and who reviews what.'],
+ ['Risk Analysis and Management','Identify uncertainties, analyse their likelihood and impact, and choose a response: avoid, transfer, mitigate, accept or increase.','Keep a living risk register.'],
+ ['Roles and Permissions Matrix','A grid of roles against activities or permissions, such as a RACI matrix (responsible, accountable, consulted, informed).','Shows gaps and overlaps in responsibilities.'],
+ ['Root Cause Analysis','Find the underlying cause of a problem rather than its symptoms, using a fishbone (Ishikawa) diagram or the five whys.','Fix the cause, and the symptoms stop recurring.'],
+ ['Scope Modelling','Define boundaries and show what is inside and outside them, for example with context diagrams, use case diagrams or feature lists.','Agree scope early and refer back to it when changes are proposed.'],
+ ['Sequence Diagrams','Show messages passed between participants or objects in time order for one scenario (UML).','Useful for detailed system interactions.'],
+ ['Stakeholder List, Map, or Personas','List stakeholders, map them by influence and interest (or in an onion diagram), and describe archetypal users as personas.','Revisit the map as people and attitudes change.'],
+ ['State Modelling','Describe the states an entity can be in, such as an order, and the events that move it between states.','Shown as a state diagram or state table.'],
+ ['Survey or Questionnaire','Ask many people structured questions, closed or open, in a short time.','Pilot the questions first; wording shapes the answers.'],
+ ['SWOT Analysis','Assess strengths and weaknesses (internal) and opportunities and threats (external).','Turn each quadrant into actions, not only lists.'],
+ ['Use Cases and Scenarios','Describe how an actor interacts with a solution to reach a goal: main flow, alternative and exception flows, preconditions and postconditions.','Each use case delivers one observable result of value.'],
+ ['User Stories','A short statement of needed functionality or quality: "As a role, I want goal, so that benefit", plus acceptance criteria.','A story is a placeholder for a conversation.'],
+ ['Vendor Assessment','Assess whether a vendor can deliver: knowledge, licensing and pricing, market position, terms and conditions, experience, reputation and stability.','Combine it with decision analysis to compare vendors.'],
+ ['Workshops','A focused, facilitated event where key stakeholders and SMEs work towards a predefined goal. Roles include sponsor, facilitator, scribe and timekeeper.','Send the agenda and goal in advance.']];
+const MAP=/*MAP*/{};
+const PERSP=[
+ ['Agile','Business analysis happens continuously and just in time, in short iterations driven by feedback.',['Focus on the value each increment delivers','Requirements emerge and are refined in the backlog','Close daily collaboration with the team and product owner','Common techniques: backlog management, user stories, story mapping, personas, prototyping, retrospectives']],
+ ['Business intelligence','Turns data into information that people can use to make decisions.',['Starts from decisions and the information needs behind them','Covers data sources, integration, the data warehouse and how information is presented','Data quality and governance are central','Common techniques: data modelling, data mining, decision modelling, KPIs, data dictionary']],
+ ['Information technology','Business analysis for changes to IT systems, from small enhancements to enterprise platforms.',['Connects business needs with technical solutions','Uses predictive, adaptive or hybrid life cycles','Pays close attention to interfaces, data, non-functional needs and transition','Common techniques: use cases, interface analysis, prototyping, data modelling, process modelling']],
+ ['Business architecture','Models the whole enterprise to show how strategy becomes operations.',['A blueprint view: capabilities, value streams, organisation, information and initiatives','Aligns change initiatives with strategy across the enterprise','Uses reference frameworks and architecture models','Common techniques: business capability analysis, business model canvas, organisational modelling, scope modelling']],
+ ['Business process management','Takes a process-centric view of how work is done across the enterprise and improves it continuously.',['Life cycle: design, model, execute and monitor, optimise','Compares current (as-is) and future (to-be) processes','Uses re-engineering, evolutionary change, discovery or benchmarking','Common techniques: process modelling, process analysis, metrics and KPIs, root cause analysis']]];
+const QUIZ=[
+ ['Which core concept is defined as "the act of transformation in response to a need"?',['Change','Solution','Value','Context'],0,'Change is the transformation itself; the need is what triggers it.'],
+ ['"Baristas must be trained on the new workflow before launch" is which type of requirement?',['Transition','Functional','Business','Stakeholder'],0,'Transition requirements are temporary; they are needed only to move from the current to the future state.'],
+ ['"Orders must reach the store screen within 3 seconds" is a…',['Non-functional requirement','Functional requirement','Business requirement','Design'],0,'It describes how well the solution performs, a quality of service, not what it does.'],
+ ['Which knowledge area contains the task "Define Change Strategy"?',['Strategy Analysis','Solution Evaluation','Requirements Life Cycle Management','Elicitation and Collaboration'],0,'Strategy Analysis covers current state, future state, risks and change strategy.'],
+ ['Checking that requirements are atomic, unambiguous and testable happens in…',['Verify Requirements','Validate Requirements','Approve Requirements','Trace Requirements'],0,'Verify checks quality; Validate checks alignment with business requirements and value.'],
+ ['What is the output of Conduct Elicitation?',['Elicitation results (unconfirmed)','Requirements (approved)','Elicitation activity plan','Stakeholder engagement'],0,'The results are confirmed later, in Confirm Elicitation Results.'],
+ ['The fishbone diagram and the five whys are part of which technique?',['Root Cause Analysis','SWOT Analysis','Mind Mapping','Decision Modelling'],0,'Both dig beneath the symptoms of a problem to its underlying cause.'],
+ ['A "usable representation of a solution" is a…',['Design','Requirement','Plan','Business case'],0,'A requirement represents a need; a design represents a solution.'],
+ ['Which stakeholder starts the effort, defines the need and authorises the work?',['Sponsor','Project manager','Regulator','Domain subject matter expert'],0,'The sponsor authorises the work and controls the budget.'],
+ ['Which perspective focuses on turning data into information for decisions?',['Business intelligence','Agile','Business process management','Information technology'],0,'Business intelligence starts from the decisions and the information they need.'],
+ ['"Recommend Actions to Increase Solution Value" belongs to which knowledge area?',['Solution Evaluation','Strategy Analysis','Requirements Analysis and Design Definition','Business Analysis Planning and Monitoring'],0,'Solution Evaluation looks at solutions already in use, or parts of them.'],
+ ['An organisation that will accept more uncertainty for a higher potential reward is…',['Risk-seeking','Risk-averse','Neutral','Risk-transferring'],0,'Risk tolerance is part of the Assess Risks task.'],
+ ['Which knowledge area\'s outputs guide how all other BA work is done?',['Business Analysis Planning and Monitoring','Solution Evaluation','Strategy Analysis','Elicitation and Collaboration'],0,'Its approaches for stakeholders, governance and information management guide all other BA work.'],
+ ['A requirement written as "As a role, I want goal, so that benefit" is a…',['User story','Use case','Business rule','Data dictionary entry'],0,'User stories capture a need in a small, concise statement.']];
+
+/* ================= derived ================= */
+const TASKS=KA.flatMap(k=>k.t.map(t=>({id:t[0],n:t[1],p:t[2],i:t[3],o:t[4],e:t[5],ka:k})));
+const taskBy=id=>TASKS.find(t=>t.id===id);
+const kaBy=id=>KA.find(k=>k.id===id);
+const TX=TECH.map((t,i)=>({i,n:t[0],d:t[1],tip:t[2],s:slug(t[0]),tasks:MAP[t[0]]||[]}));
+TX.forEach(t=>t.kas=[...new Set(t.tasks.map(x=>+x.split('.')[0]))]);
+const techOf=id=>TX.filter(t=>t.tasks.includes(id));
+const tr=id=>'task-'+id.replace('.','-');
+
+/* ================= icons ================= */
+const IC={
+ home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+ basics:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',
+ core:'<path d="M12 3l8 4.6v8.8L12 21l-8-4.6V7.6z"/><circle cx="12" cy="12" r="2.5"/>',
+ requirements:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+ stakeholders:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+ areas:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+ skills:'<path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.6 9.1l5.8-.8z"/>',
+ techniques:'<path d="M14 6l4 4-9 9H5v-4z"/><path d="M12 8l4 4"/>',
+ perspectives:'<circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>',
+ quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/>',
+ progress:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||IC.basics}</svg>`;
+
+/* pages, in learning-path order */
+const PAGES=[
+ {r:'home',n:'Home',g:'Start'},
+ {r:'basics',n:'Basics',g:'Foundations',d:'What business analysis is and how the guide is organised',p:1},
+ {r:'core',n:'Core concept model',g:'Foundations',d:'Six concepts behind every piece of BA work',p:1},
+ {r:'requirements',n:'Requirements',g:'Foundations',d:'Four requirement types, requirements versus designs, key terms',p:1},
+ {r:'stakeholders',n:'Stakeholders',g:'Foundations',d:'Eleven generic roles to look for',p:1},
+ {r:'areas',n:'Knowledge areas',g:'The framework',d:'Six areas and their 30 tasks'},
+ {r:'skills',n:'Competencies',g:'The framework',d:'The skills and behaviours behind the work',p:1},
+ {r:'techniques',n:'Techniques',g:'The framework',d:'Fifty techniques and where each is used'},
+ {r:'perspectives',n:'Perspectives',g:'The framework',d:'Agile, BI, IT, architecture and process lenses',p:1},
+ {r:'quiz',n:'Quiz',g:'Practise',d:'Twelve questions to check yourself'},
+ {r:'progress',n:'My progress',g:'Practise'}];
+const pageBy=r=>PAGES.find(p=>p.r===r);
+const PATH=PAGES.filter(p=>p.d);
+
+/* ================= progress store ================= */
+const KEY='ba-atlas-v1';
+let st={l:[],best:0,last:''};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const isL=id=>st.l.includes(id);
+const TOTAL=30+50+PAGES.filter(p=>p.p).length;
+function modProg(r){
+ if(r==='areas')return[TASKS.filter(t=>isL('t'+t.id)).length,30];
+ if(r==='techniques')return[TX.filter(t=>isL('x'+t.i)).length,50];
+ if(r==='quiz')return[st.best,12];
+ if(r.startsWith('ka-')){const k=kaBy(+r.slice(3));return[k.t.filter(t=>isL('t'+t[0])).length,k.t.length]}
+ return[isL('p-'+r)?1:0,1];
+}
+const isDone=r=>{const [x,y]=modProg(r);return r==='quiz'?x>=10:x>=y};
+function ring(){const n=st.l.filter(x=>/^(t|x|p-)/.test(x)).length;$('#rc').style.strokeDashoffset=113.1*(1-Math.min(1,n/TOTAL));$('#rt').textContent=n+' of '+TOTAL+' learned';
+ $$('#snav .nl').forEach(a=>{const r=a.dataset.pg,pg=pageBy(r),s=a.querySelector('.pc');if(!pg.d)return;const [x,y]=modProg(r);s.textContent=r==='quiz'?(st.best?st.best+'/12':''):(y>1?x+'/'+y:(x?'✓':''))});}
+function toggle(id){st.l=isL(id)?st.l.filter(x=>x!==id):[...st.l,id];save();ring();
+ $$('[data-lid="'+CSS.escape(id)+'"]').forEach(b=>{b.classList.toggle('done',isL(id));b.innerHTML=lbl(id)})}
+const lbl=id=>isL(id)?'<span aria-hidden="true">✓</span> Learned':(id.startsWith('p-')?'Mark page as learned':'Mark as learned');
+const learnBtn=id=>`<button class="learn${isL(id)?' done':''}" data-lid="${id}">${lbl(id)}</button>`;
+
+/* ================= shell ================= */
+let curG='';
+$('#snav').innerHTML=PAGES.map(p=>{let h='';if(p.g!==curG){curG=p.g;h=`<div class="grp">${p.g}</div>`}return h+`<a class="nl" href="#${p.r}" data-pg="${p.r}">${ico(p.r)}${p.n}<span class="pc"></span></a>`}).join('');
+
+/* ================= helpers ================= */
+function hex(id){
+ const C=200,R=150,P=CORE.map((c,i)=>{const a=(-90+60*i)*Math.PI/180;return[C+R*Math.cos(a),C+R*Math.sin(a)]});
+ let e='';for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)e+=`<line class="edge" data-e="${i}-${j}" x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}"/>`;
+ const n=CORE.map((c,i)=>`<g class="nd" data-i="${i}" tabindex="0" role="button" aria-label="${c.n}"><circle cx="${P[i][0]}" cy="${P[i][1]}" r="47"/><text x="${P[i][0]}" y="${P[i][1]}">${c.n}</text></g>`).join('');
+ return `<svg class="hx" id="${id}" viewBox="-10 -10 420 420" role="img" aria-label="The six core concepts connected to each other"><circle class="ring" cx="200" cy="200" r="182"/><circle class="ring" cx="200" cy="200" r="118" stroke-dasharray="3 6"/>${e}<text class="ctr" x="200" y="194">BACCM</text><text class="ctr2" x="200" y="218">six core concepts</text><g>${n}</g></svg>`;
+}
+const sec=(k,h,l)=>`<div class="sec" data-r>${k?`<span class="k">${k}</span>`:''}<h2>${h}</h2>${l?`<p class="lede">${l}</p>`:''}</div>`;
+const pager=(prev,next)=>`<nav class="pager" aria-label="Previous and next">${prev?`<a href="#${prev[0]}"><small>← Previous</small><b>${prev[1]}</b></a>`:'<span></span>'}${next?`<a class="nx" href="#${next[0]}"><small>Next →</small><b>${next[1]}</b></a>`:''}</nav>`;
+function pathPager(r){const i=PATH.findIndex(p=>p.r===r);const pv=i>0?PATH[i-1]:{r:'home',n:'Home'},nx=PATH[i+1];return pager([pv.r,pv.n],nx&&[nx.r,nx.n])}
+const finish=(id,q,s)=>`<div class="done-row" data-r><div style="flex:1 1 220px"><b>${q}</b><div class="mute" style="font-size:15px">${s}</div></div>${learnBtn(id)}</div>`;
+const doneRow=r=>finish('p-'+r,'Finished this page?','Mark it as learned to track your progress.');
+const tcard=(t,d)=>`<a class="card tc${isL('x'+t.i)?' done':''}" href="#tech-${t.s}" data-r style="--d:${d||0}s"><span class="lt">${isL('x'+t.i)?'✓':t.n[0]}</span><b>${t.n}</b><p>${t.d.split('. ')[0].replace(/\.$/,'')}.</p><span class="ds">${KA.map(k=>`<i style="${t.kas.includes(k.id)?'background:'+k.c:''}" title="${k.s}"></i>`).join('')}&nbsp;${t.kas.length} of 6 areas</span></a>`;
+const heroM=(n,h,l,big)=>`<section class="hero"><span class="k">${n}</span><h1>${h}</h1><p class="lede">${l}</p>${big?`<span class="big">${big}</span>`:''}</section>`;
+
+/* ================= pages ================= */
+const V={};
+V.home=()=>{
+ const last=st.last&&st.last!=='home'&&parse('#'+st.last).v!=='notfound'?st.last:'';
+ const nextUp=PATH.find(p=>!isDone(p.r))||PATH[0];
+ const now=new Date(),spot=TX[(now.getFullYear()*372+now.getMonth()*31+now.getDate())%50];
+ return `<section class="hero"><div class="hhero"><div data-r><span class="k">Your study companion for the BABOK® Guide v3</span><h1>Learn business analysis, one page at a time</h1><p class="lede">A guided path through the core model, requirements, stakeholders, 30 tasks, 50 techniques and five perspectives, with a worked example and a quiz.</p>
+ <div class="cta"><a class="btn p" href="#${last||nextUp.r}">${last?'Continue: '+esc(titleOf(last)):'Start learning'}</a><a class="btn s" href="#areas">Explore knowledge areas</a></div></div><div id="heroArt" data-r="s">${hex('hx1')}</div></div></section>
+ <div class="stats">${[[6,'Knowledge areas'],[30,'Tasks'],[6,'Competency groups'],[50,'Techniques'],[5,'Perspectives']].map((s,i)=>`<div data-r style="--d:${i*.06}s"><b data-c="${s[0]}">0</b><span>${s[1]}</span></div>`).join('')}</div>
+ ${sec('Learning path','Follow the modules in order, or jump in anywhere','Each module is its own page. Your progress is saved on this device.')}
+ <div class="path">${PATH.map((p,i)=>{const [x,y]=modProg(p.r);return `<a class="card mod${isDone(p.r)?' fin':''}" href="#${p.r}" data-r style="--d:${(i%3)*.06}s"><span class="n">${isDone(p.r)?'✓':ico(p.r)}</span><span><b>${i+1}. ${p.n}</b><span class="d">${p.d}</span><span class="bar"><i data-w="${y?Math.min(100,x/y*100):0}"></i></span></span></a>`}).join('')}</div>
+ ${sec('Technique of the day',spot.n)}<div class="card cont" data-r><p class="t" style="margin:0">${spot.d}</p><a class="btn g" href="#tech-${spot.s}">Open technique</a></div>`;
+};
+V.basics=()=>heroM('Module 1','What business analysis is','The practice of enabling change in an enterprise by defining needs and recommending solutions that deliver value to stakeholders.','BA')+
+ `<div class="grid g2"><div class="card" data-r><h3>Why it matters</h3><p class="mute" style="margin:0">Business analysis helps an enterprise understand why it should change, what has to be true afterwards, and which option gives stakeholders the most value. It applies to strategy, projects, products and day-to-day operations, under any methodology: predictive, adaptive or hybrid.</p></div>
+ <div class="card" data-r style="--d:.1s"><h3>Who is a business analyst?</h3><p class="mute">Anyone who does business analysis work, whatever their job title. For example:</p><div class="chips">${['Business analyst','Business architect','Systems analyst','Product owner','Process analyst','Data analyst','Requirements engineer','Enterprise analyst','Management consultant','Product manager'].map(x=>`<span class="chip">${x}</span>`).join('')}</div></div></div>
+ ${sec('How the guide is organised','Five building blocks','Select a block to go to its page.')}
+ <div class="grid g3">${[['areas','Knowledge areas','6 areas of expertise that group related tasks.'],['ka-6','Tasks','30 activities, each with a purpose, inputs, elements and outputs.'],['skills','Underlying competencies','The skills and behaviours that make a BA effective.'],['techniques','Techniques','50 ways of doing a task, from interviews to SWOT.'],['perspectives','Perspectives','How the work changes in agile, BI, IT, architecture and process work.']].map((b,i)=>`<a class="card" href="#${b[0]}" data-r style="--d:${(i%3)*.08}s"><h3>${b[1]}</h3><p class="mute" style="margin:0">${b[2]}</p></a>`).join('')}</div>
+ ${doneRow('basics')}${pathPager('basics')}`;
+V.core=()=>heroM('Module 2 · Business Analysis Core Concept Model™','Six concepts behind every piece of BA work','The concepts depend on each other: change one and you must re-examine the rest. Scroll to step through them with one worked example, a coffee chain adding mobile order-ahead.')+
+ `<div class="story"><div class="stick">${hex('hx2')}</div><div>${CORE.map((c,i)=>`<article class="step" data-s="${i}"><span class="k">${i+1} of 6</span><h3>${c.n}</h3><p class="def">${c.d}</p><p class="mute">Ask: ${c.a}</p><div class="ex"><small>Worked example, illustrative</small>${c.x}</div></article>`).join('')}</div></div>
+ ${doneRow('core')}${pathPager('core')}`;
+V.requirements=()=>heroM('Module 3','Requirements and designs','A requirement is a usable representation of a need. Classifying requirements shows where each one comes from and who cares about it.')+
+ `${sec('Requirements classification schema','Four kinds of requirement, from why down to how we get there','Each layer comes from the one above.')}
+ ${REQ.map((r,i)=>`<div class="layer l${i+1}" data-r="l" style="--d:${i*.1}s"><h3>${r.n}</h3><div><p>${r.d}</p>${r.e?`<p class="eg">Example: ${r.e}</p>`:''}${r.sub?`<div class="subs">${r.sub.map(s=>`<div><b>${s[0]}</b><br>${s[1]}</div>`).join('')}</div>`:''}</div></div>`).join('')}
+ ${sec('Requirements versus designs','A requirement describes a need; a design describes a solution','BAs move back and forth between the two. A requirement leads to a design, and the design often uncovers more requirements.')}
+ <div class="rd" data-r><div class="card"><h3>Requirement</h3><p>Focuses on the need: the what and the why.</p><ul><li>View six months of sales history by product</li><li>Customers can collect orders without queuing</li><li>Reduce manual data entry</li></ul></div><div class="arr"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 20a15 15 0 0 1 27-6M38 28a15 15 0 0 1-27 6"/><path d="M37 6v8h-8M11 42v-8h8"/></svg></div><div class="card"><h3>Design</h3><p>Focuses on the solution: how the need could be met.</p><ul><li>A sales report screen with a product filter and chart</li><li>A pickup shelf with order-name labels</li><li>An integration that imports supplier invoices</li></ul></div></div>
+ ${sec('Key terms','Words the guide uses precisely')}
+ <div class="grid g3">${TERMS.map((t,i)=>`<div class="card term" data-r style="--d:${(i%3)*.07}s"><b>${t[0]}</b><p>${t[1]}</p></div>`).join('')}</div>
+ ${doneRow('requirements')}${pathPager('requirements')}`;
+V.stakeholders=()=>heroM('Module 4','Stakeholders','A stakeholder is anyone with a relationship to the change, the need or the solution. One person can play several roles. Use these eleven generic roles as a checklist.','11')+
+ `<div class="grid g3">${PEOPLE.map((p,i)=>`<div class="card pp" data-r="s" style="--d:${(i%3)*.07}s"><b><i>${p[2]}</i>${p[0]}</b><p>${p[1]}</p></div>`).join('')}</div>
+ <div class="card cont" style="margin-top:20px" data-r><p class="t" style="margin:0">In practice, analyse each stakeholder's influence and interest next.</p><a class="btn g" href="#tech-stakeholder-list-map-or-personas">Stakeholder maps and personas</a></div>
+ ${doneRow('stakeholders')}${pathPager('stakeholders')}`;
+V.areas=()=>{const fa=k=>`<a href="#ka-${k.id}" style="--kc:${k.c}">${k.n}</a>`;
+ return heroM('Module 5','Six knowledge areas, thirty tasks','Knowledge areas are not phases. Tasks can run in any order, often at the same time and repeatedly. Choose an area to see its tasks.','6')+
+ `<div class="grid g3">${KA.map((k,i)=>{const [x,y]=modProg('ka-'+k.id);return `<a class="card kac" href="#ka-${k.id}" style="--kc:${k.c};--d:${(i%3)*.07}s" data-r><em>${k.id}</em><span>${k.t.length} tasks · ${x} learned</span><b>${k.n}</b><span class="bar"><i data-w="${x/y*100}"></i></span></a>`}).join('')}</div>
+ ${sec('How they connect','Value flows from strategy to evaluation','Planning, elicitation and life cycle management support all of the work.')}
+ <div class="flow" data-r><div class="row main">${[6,7,8].map(i=>fa(kaBy(i))).join('')}</div><div class="row sup">${[3,4,5].map(i=>`<a href="#ka-${i}" style="--kc:${kaBy(i).c}"><span class="dot"></span>${kaBy(i).n} supports every area</a>`).join('')}</div></div>
+ ${pathPager('areas')}`;};
+V.ka=id=>{const k=kaBy(id);if(!k)return V.notfound();const i=KA.indexOf(k);
+ const top=TX.filter(t=>t.kas.includes(k.id)).map(t=>[t,t.tasks.filter(x=>+x.split('.')[0]===k.id).length]).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ return `<section class="hero c" style="--kc:${k.c}"><span class="k">Knowledge area ${k.id} · ${k.t.length} tasks</span><h1>${k.n}</h1><p class="lede">${k.d}</p><span class="big">${k.id}</span></section>
+ ${sec('','Tasks in this area','Open a task for its inputs, outputs, elements and techniques.')}
+ <div class="tlist" style="--kc:${k.c}">${k.t.map((t,j)=>`<a class="card tli" href="#${tr(t[0])}" data-r="l" style="--d:${j*.06}s"><span class="id">${t[0]}</span><span><b>${t[1]}</b><span>${t[2]}</span></span><span class="ck${isL('t'+t[0])?' y':''}" title="${isL('t'+t[0])?'Learned':'Not learned yet'}">${isL('t'+t[0])?'✓':''}</span></a>`).join('')}</div>
+ ${sec('','Techniques used most here','The number shows how many tasks in this area use each one.')}
+ <div class="chips" data-r>${top.map(([t,n])=>`<a class="chip" href="#tech-${t.s}">${t.n} <b style="color:${k.c}">${n}</b></a>`).join('')}</div>
+ ${pager(i>0?['ka-'+KA[i-1].id,KA[i-1].n]:['areas','All knowledge areas'],i<KA.length-1?['ka-'+KA[i+1].id,KA[i+1].n]:['skills','Competencies'])}`;};
+V.task=id=>{const t=taskBy(id);if(!t)return V.notfound();const k=t.ka,i=TASKS.indexOf(t),pv=TASKS[i-1],nx=TASKS[i+1],tt=techOf(t.id);
+ const arr='<svg class="ar" viewBox="0 0 70 14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path class="fl2" d="M2 7h58"/><path d="M58 2l8 5-8 5"/></svg>';
+ return `<section class="hero c" style="--kc:${k.c}"><span class="k">Task ${t.id} · ${k.n}</span><h1>${t.n}</h1><p class="lede">${t.p}</p><span class="big">${t.id}</span></section>
+ <div style="--kc:${k.c}">
+ ${sec('How it flows','Inputs become outputs')}
+ <div class="io" data-r><div class="col"><small>Inputs</small>${t.i.map(x=>`<span>${x}</span>`).join('')}</div><div class="mid">${arr}<div class="node">${t.id}</div>${arr}</div><div class="col o"><small>Outputs</small>${t.o.map(x=>`<span>${x}</span>`).join('')}</div></div>
+ ${sec('Elements','What you consider while doing this task')}
+ <ol class="steps">${t.e.map((x,j)=>`<li data-r="l" style="--d:${j*.05}s">${x}</li>`).join('')}</ol>
+ ${sec('Techniques','Ways to perform this task',`${tt.length} techniques support it. Select one to learn more.`)}
+ <div class="chips" data-r>${tt.map(x=>`<a class="chip" href="#tech-${x.s}">${x.n}</a>`).join('')}</div>
+ ${finish('t'+t.id,'Understood this task?','Mark it as learned to fill in your progress.')}
+ ${sec('','All tasks in '+k.s)}<div class="minis">${k.t.map(x=>`<a href="#${tr(x[0])}" class="${x[0]===t.id?'on':''}"><b>${x[0]}</b>${x[1]}</a>`).join('')}</div>
+ </div>${pager(pv?[tr(pv.id),pv.id+' '+pv.n]:['ka-'+k.id,k.n],nx?[tr(nx.id),nx.id+' '+nx.n]:['skills','Competencies'])}`;};
+V.skills=()=>heroM('Module 6','Underlying competencies','Techniques describe how to do the work. Competencies describe the skills and behaviours of the people who do it well. They support every task in every knowledge area.')+
+ `<div class="grid g3">${COMP.map((c,i)=>`<div class="card cg" data-r style="--d:${(i%3)*.08}s"><h3><i>9.${i+1}</i>${c[0]}</h3><p>${c[1]}</p><div class="bars">${c[2].map((s,j)=>`<div data-w="${(0.55+((j*37+i*13)%40)/100).toFixed(2)}"><span>${s}</span></div>`).join('')}</div></div>`).join('')}</div>
+ ${doneRow('skills')}${pathPager('skills')}`;
+let kaF=0,tq='';
+V.techniques=()=>heroM('Module 7','Fifty techniques','Search, or filter by knowledge area. The coloured dots on each card show which areas use it. Open a technique for every task that uses it.','50')+
+ `<div class="tools"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="tq" type="search" placeholder="Search techniques, such as SWOT or interviews" aria-label="Search techniques" value="${esc(tq)}"></label>
+ <div class="fl" id="tf">${[{s:'All',id:0},...KA].map(k=>`<button data-k="${k.id}" class="${k.id===kaF?'on':''}">${k.id?`<span class="dot" style="--kc:${k.c}"></span>`:''}${k.s}</button>`).join('')}</div></div>
+ <p class="mute" id="tcnt" style="font-size:14px"></p><div class="tg" id="tg"></div>${pathPager('techniques')}`;
+function renderT(){const q=tq.trim().toLowerCase();const list=TX.filter(t=>(!q||(t.n+' '+t.d).toLowerCase().includes(q))&&(!kaF||t.kas.includes(kaF)));
+ $('#tcnt').textContent=list.length+' of 50 techniques';$('#tg').innerHTML=list.map((t,i)=>tcard(t,Math.min(i,8)*.03)).join('')||'<p>No technique matches. Try a shorter word.</p>';watch()}
+V.tech=s=>{const t=TX.find(x=>x.s===s);if(!t)return V.notfound();const pv=TX[t.i-1],nx=TX[t.i+1];
+ const rel=TX.filter(x=>x!==t).map(x=>[x,x.tasks.filter(y=>t.tasks.includes(y)).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ return heroM('Technique '+(t.i+1)+' of 50',t.n,t.d,t.n[0])+
+ `<div class="grid g2"><div class="ex" data-r><small>Practical tip</small>${t.tip}</div><div class="card" data-r style="--d:.08s"><b>Used in ${t.tasks.length} tasks across ${t.kas.length} knowledge areas</b><div class="chips" style="margin-top:10px">${KA.filter(k=>t.kas.includes(k.id)).map(k=>`<a class="chip" href="#ka-${k.id}" style="--kc:${k.c}"><span class="dot"></span>${k.s}</a>`).join('')}</div></div></div>
+ ${sec('Where it is used','Tasks that use this technique')}
+ <div class="ug">${t.tasks.map((id,j)=>{const x=taskBy(id);return `<a href="#${tr(id)}" data-r="l" style="--d:${Math.min(j,8)*.04}s;--kc:${x.ka.c}"><span class="dot"></span><i>${id}</i>${x.n}</a>`}).join('')}</div>
+ ${rel.length?sec('','Often used alongside','These share the most tasks with '+t.n+'.')+`<div class="tg">${rel.map(([x])=>tcard(x)).join('')}</div>`:''}
+ ${finish('x'+t.i,'Know this technique?','Mark it as learned to track your progress.')}
+ ${pager(pv?['tech-'+pv.s,pv.n]:['techniques','All techniques'],nx?['tech-'+nx.s,nx.n]:['perspectives','Perspectives'])}`;};
+V.perspectives=()=>heroM('Module 8','Five perspectives','A perspective changes the focus, the vocabulary and the techniques, but not the knowledge areas. Keep scrolling and the cards slide past, or use the arrows.','5')+
+ `<div class="pin" id="pin"><div class="sk"><div class="track" id="track" tabindex="0" aria-label="Perspectives">${PERSP.map((p,i)=>`<article class="pcd"><span class="n">${i+1}</span><h3>${p[0]}</h3><p>${p[1]}</p><ul>${p[2].map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('')}</div>
+ <div class="pnav"><button id="pprev" aria-label="Previous perspective">←</button><button id="pnext" aria-label="Next perspective">→</button><div class="pdots" id="pdots">${PERSP.map(()=>'<i></i>').join('')}</div></div></div></div>
+ ${doneRow('perspectives')}${pathPager('perspectives')}`;
+V.quiz=()=>heroM('Module 9','Quick quiz','Twelve questions drawn from the modules, in a different order each time. Best score on this device: '+st.best+' of 12.')+`<div class="qz card" id="qz"></div>${pathPager('quiz')}`;
+V.progress=()=>{const n=st.l.filter(x=>/^(t|x|p-)/.test(x)).length;return `<section class="hero"><div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap"><svg class="bring" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="14"/><circle id="bigring" cx="75" cy="75" r="62" fill="none" stroke="#ff6f59" stroke-width="14" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6" data-v="${n/TOTAL}"/></svg><div><span class="k">My progress</span><h1>${Math.round(n/TOTAL*100)}% learned</h1><p class="lede" style="margin:0">${n} of ${TOTAL} pages, tasks and techniques. Best quiz score ${st.best} of 12.</p></div></div></section>
+ <div class="card">${PATH.flatMap(p=>p.r==='areas'?[p,...KA.map(k=>({r:'ka-'+k.id,n:k.s,k}))]:[p]).map(p=>{const [x,y]=modProg(p.r);return `<a class="prow" href="#${p.r}" ${p.k?'style="padding-left:18px"':''}><b>${p.k?`<span class="dot" style="--kc:${p.k.c}"></span>`:ico(p.r).replace('<svg','<svg width="18" height="18"')}${p.n}</b><span>${p.r==='quiz'?x+' of 12 best':x+' of '+y}</span><span class="bar" style="grid-column:1/-1"><i data-w="${y?Math.min(100,x/y*100):0}"></i></span></a>`}).join('')}</div>
+ <p class="mute" style="margin-top:16px;font-size:14px">Progress is saved in this browser only.</p><button class="btn o" id="reset">Reset progress</button>`;};
+V.notfound=()=>`<section class="hero"><h1>Page not found</h1><p class="lede">That page does not exist.</p><a class="btn p" href="#home">Go home</a></section>`;
+
+/* ================= router ================= */
+function parse(h){h=(h||'').replace(/^#/,'')||'home';
+ if(/^ka-\d$/.test(h))return{v:kaBy(+h.slice(3))?'ka':'notfound',a:+h.slice(3),r:h};
+ if(h.startsWith('task-')){const a=h.slice(5).replace('-','.');return{v:taskBy(a)?'task':'notfound',a,r:h}}
+ if(h.startsWith('tech-')){const a=h.slice(5);return{v:TX.find(x=>x.s===a)?'tech':'notfound',a,r:h}}
+ return{v:V[h]&&!['ka','task','tech','notfound'].includes(h)?h:'notfound',r:h};}
+function titleOf(r){const p=parse('#'+r);if(p.v==='ka')return kaBy(p.a).n;if(p.v==='task')return taskBy(p.a).n;if(p.v==='tech')return TX.find(x=>x.s===p.a).n;return (pageBy(p.v)||{n:'Not found'}).n}
+function crumbs(p){const c=[['home','Home']];
+ if(p.v==='ka'||p.v==='task')c.push(['areas','Knowledge areas']);
+ if(p.v==='task'){const t=taskBy(p.a);c.push(['ka-'+t.ka.id,t.ka.s])}
+ if(p.v==='tech')c.push(['techniques','Techniques']);
+ if(p.v!=='home')c.push([p.r,p.v==='task'?p.a+' '+titleOf(p.r):titleOf(p.r)]);return c}
+let depth=0,cleanup=[];
+function route(){
+ cleanup.forEach(f=>f());cleanup=[];closeSheet(true);
+ const p=parse(location.hash),view=$('#view');
+ view.innerHTML=p.v==='ka'?V.ka(p.a):p.v==='task'?V.task(p.a):p.v==='tech'?V.tech(p.a):V[p.v]();
+ const c=crumbs(p);
+ $('#crumbs').innerHTML=c.map((x,i)=>i<c.length-1?`<a href="#${x[0]}">${esc(x[1])}</a><i>›</i>`:`<b>${esc(x[1])}</b>`).join('');
+ $('#mt').textContent=p.v==='home'?'BA Atlas':titleOf(p.r);
+ document.title=(p.v==='home'?'':titleOf(p.r)+' · ')+'BA Atlas';
+ $('#back').hidden=p.v==='home';
+ const sideR=p.v==='ka'||p.v==='task'?'areas':p.v==='tech'?'techniques':p.v;
+ $$('#snav .nl').forEach(a=>{const on=a.dataset.pg===sideR;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ const tabR=['home','areas','techniques','quiz'].includes(sideR)?sideR:'more';
+ $$('#tabs [data-tab]').forEach(a=>a.classList.toggle('on',a.dataset.tab===tabR));
+ if(p.v!=='notfound'&&p.v!=='progress'&&p.v!=='home'){st.last=p.r;save()}
+ scrollTo(0,0);view.classList.remove('enter');void view.offsetWidth;if(!RM)view.classList.add('enter');
+ (AFTER[p.v]||(()=>{}))(p);watch();onScroll();ring();
+}
+addEventListener('hashchange',()=>{depth++;route()});
+$('#back').addEventListener('click',()=>{const c=crumbs(parse(location.hash));if(depth>0)history.back();else location.hash=c[c.length-2][0]});
+
+/* ================= per-page behaviour ================= */
+const AFTER={};
+AFTER.core=()=>{
+ const set=i=>{$$('#hx2 .nd').forEach(n=>n.classList.toggle('on',+n.dataset.i===i));$$('#hx2 .edge').forEach(l=>{const [a,b]=l.dataset.e.split('-').map(Number);l.classList.toggle('on',a===i||b===i)});$$('.step').forEach(s=>s.classList.toggle('on',+s.dataset.s===i))};
+ set(0);const coreObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(+e.target.dataset.s)}),{rootMargin:innerWidth<=900?'-58% 0px -30% 0px':'-45% 0px -50% 0px'});
+ $$('.step').forEach(s=>coreObs.observe(s));cleanup.push(()=>coreObs.disconnect());};
+AFTER.techniques=()=>{renderT();
+ $('#tq').addEventListener('input',e=>{tq=e.target.value;renderT()});
+ $('#tf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kaF=+b.dataset.k;$$('#tf button').forEach(x=>x.classList.toggle('on',x===b));renderT()});};
+let pin=null,track=null;
+AFTER.perspectives=()=>{pin=$('#pin');track=$('#track');const n=PERSP.length;
+ if(!RM){pin.classList.add('drive');pin.style.height=(n*70+40)+'vh'}
+ const idx=()=>{const w=track.scrollWidth-track.clientWidth;return w>0?Math.round(track.scrollLeft/w*(n-1)):0};
+ const dots=()=>{const i=idx();$$('#pdots i').forEach((d,j)=>d.classList.toggle('on',j===i))};
+ const go=i=>{i=Math.max(0,Math.min(n-1,i));if(!RM){const top=scrollY+pin.getBoundingClientRect().top,span=pin.offsetHeight-innerHeight;scrollTo({top:top+span*i/(n-1)+2,behavior:'smooth'})}else track.children[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})};
+ track.addEventListener('scroll',dots,{passive:true});dots();
+ $('#pprev').addEventListener('click',()=>go(idx()-1));$('#pnext').addEventListener('click',()=>go(idx()+1));
+ track.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(idx()+1);if(e.key==='ArrowLeft')go(idx()-1)});
+ cleanup.push(()=>{pin=null;track=null});};
+AFTER.progress=()=>{const r=$('#bigring');setTimeout(()=>r.style.strokeDashoffset=389.6*(1-Math.min(1,+r.dataset.v)),60);
+ $('#reset').addEventListener('click',()=>{openSheet(`<h3>Reset all progress?</h3><p class="mute">This clears learned pages, tasks and techniques, and your best quiz score, on this device.</p><div class="cta"><button class="btn p" id="yes">Reset progress</button><button class="btn o" data-close>Cancel</button></div>`);
+  $('#yes').addEventListener('click',()=>{st={l:[],best:0,last:''};save();closeSheet(true);route()})})};
+/* quiz */
+let qs=[],qi=0,score=0;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function startQ(){qs=shuffle(QUIZ).slice(0,12).map(q=>({q:q[0],o:shuffle(q[1].map((t,i)=>({t,c:i===q[2]}))),w:q[3]}));qi=0;score=0;showQ()}
+function showQ(){const q=qs[qi];$('#qz').innerHTML=`<div class="qtop"><span>Question ${qi+1} of ${qs.length}</span><span>Score ${score}</span></div><span class="bar"><i style="width:${qi/qs.length*100}%"></i></span><div class="qq">${q.q}</div><div class="opts">${q.o.map((o,i)=>`<button data-o="${i}"><em>${'ABCD'[i]}</em>${o.t}</button>`).join('')}</div><div class="why" aria-live="polite"></div><div class="cta" style="justify-content:flex-end;margin-top:8px" id="qact"></div>`}
+AFTER.quiz=()=>{startQ();$('#qz').addEventListener('click',e=>{
+ const b=e.target.closest('[data-o]');
+ if(b&&!b.disabled){const q=qs[qi],o=q.o[+b.dataset.o];if(o.c)score++;$$('#qz .opts button').forEach((x,i)=>{x.disabled=true;if(q.o[i].c)x.classList.add('ok')});if(!o.c)b.classList.add('no');
+  $('#qz .why').textContent=(o.c?'Correct. ':'Not quite. ')+q.w;$('#qz .qtop span:last-child').textContent='Score '+score;
+  $('#qact').innerHTML=`<button class="btn g" id="qn">${qi<qs.length-1?'Next question':'See result'}</button>`;$('#qn').focus();return}
+ if(e.target.id==='qn'){qi++;if(qi<qs.length)showQ();else{if(score>st.best){st.best=score;save();ring()}
+  $('#qz').innerHTML=`<div style="text-align:center;padding:10px 0"><div class="score">${score}/${qs.length}</div><p class="lede" style="margin:12px auto">${score>=10?'Excellent. You know the framework well.':score>=7?'Good work. Review the areas you missed and try again.':'Keep going. Revisit the knowledge areas, then try again.'}</p><p class="mute">Best score on this device: ${st.best}</p><div class="cta" style="justify-content:center"><button class="btn p" id="qr">Try again</button><a class="btn o" href="#areas">Review knowledge areas</a></div></div>`}}
+ if(e.target.id==='qr')startQ();})};
+
+/* ================= sheet, search, menu ================= */
+const sheet=$('#sheet');let lastF=null;
+function openSheet(html){lastF=document.activeElement;$('#shb').innerHTML=html;sheet.classList.add('open');requestAnimationFrame(()=>requestAnimationFrame(()=>sheet.classList.add('show')));setTimeout(()=>{const f=sheet.querySelector('input,button,a');f&&f.focus()},80)}
+function closeSheet(now){if(!sheet.classList.contains('open'))return;sheet.classList.remove('show');if(now||RM)sheet.classList.remove('open');else setTimeout(()=>sheet.classList.remove('open'),300);if(!now&&lastF&&lastF.focus)lastF.focus()}
+$('#shx').addEventListener('click',()=>closeSheet());
+const IDX=[...PAGES.map(p=>({t:p.n,s:'Page',r:p.r,i:'Pg'})),...KA.map(k=>({t:k.n,s:'Knowledge area',r:'ka-'+k.id,i:k.id})),
+ ...TASKS.map(t=>({t:t.n,s:'Task '+t.id+' · '+t.ka.s,r:tr(t.id),i:t.id})),...TX.map(t=>({t:t.n,s:'Technique',r:'tech-'+t.s,i:'T'})),
+ ...CORE.map(c=>({t:c.n,s:'Core concept',r:'core',i:'C'})),...TERMS.map(t=>({t:t[0],s:'Key term',r:'requirements',i:'K'})),
+ ...PEOPLE.map(p=>({t:p[0],s:'Stakeholder role',r:'stakeholders',i:'S'})),...COMP.flatMap(c=>c[2].map(s=>({t:s,s:'Competency · '+c[0],r:'skills',i:'9'}))),
+ ...PERSP.map(p=>({t:p[0]+' perspective',s:'Perspective',r:'perspectives',i:'P'}))];
+function openSearch(){openSheet(`<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gq" type="search" placeholder="Search tasks, techniques, terms" aria-label="Search everything" autocomplete="off"></label><div class="sres" id="gr"></div>`);
+ const gq=$('#gq'),draw=()=>{const q=gq.value.trim().toLowerCase();const hits=(q?IDX.filter(x=>(x.t+' '+x.s).toLowerCase().includes(q)):IDX.filter(x=>x.s==='Page')).slice(0,14);
+  $('#gr').innerHTML=(q?'':'<p class="mute" style="font-size:13px;margin:4px 12px">All pages</p>')+(hits.map(h=>`<a href="#${h.r}"><i>${esc(h.i)}</i><span>${esc(h.t)}<small>${esc(h.s)}</small></span></a>`).join('')||'<p class="mute">No results. Try a shorter word.</p>')};
+ draw();gq.addEventListener('input',draw);gq.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=$('#gr a');if(a){location.hash=a.getAttribute('href');closeSheet(true)}}});}
+$$('[data-search]').forEach(b=>b.addEventListener('click',openSearch));
+$('#moreBtn').addEventListener('click',()=>openSheet(`<h3>All pages</h3><div class="more">${PAGES.map(p=>`<a class="nl" href="#${p.r}">${ico(p.r)}${p.n}<span class="pc">${p.d?(()=>{const [x,y]=modProg(p.r);return p.r==='quiz'?(st.best?st.best+'/12':''):(y>1?x+'/'+y:(x?'✓':''))})():''}</span></a>`).join('')}</div><button class="sbtn" data-search2 style="margin-top:12px">Search everything</button>`));
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-close]')){closeSheet();return}
+ if(e.target.closest('[data-search2]')){openSearch();return}
+ const l=e.target.closest('.learn');if(l){toggle(l.dataset.lid);return}
+ const n=e.target.closest('.hx .nd');if(n){if(n.closest('#hx1'))location.hash='core';else{const s=$('.step[data-s="'+n.dataset.i+'"]');s&&s.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}}
+ const a=e.target.closest('#sheet a[href^="#"]');if(a&&a.getAttribute('href')===location.hash)closeSheet(true);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet();
+ if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();openSearch()}
+ const n=e.target.closest&&e.target.closest('.hx .nd');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();n.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+
+/* ================= motion ================= */
+const fill=el=>{el.querySelectorAll('.bar i[data-w]').forEach(b=>b.style.width=b.dataset.w+'%');
+ el.querySelectorAll('[data-c]').forEach(c=>{const n=+c.dataset.c;if(RM){c.textContent=n;return}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1100);c.textContent=Math.round(n*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+ el.querySelectorAll('.bars [data-w]').forEach((d,i)=>{d.style.transitionDelay=i*.07+'s';d.style.setProperty('--w',d.dataset.w)})};
+const revObs=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');revObs.unobserve(e.target);fill(e.target)}),{rootMargin:'0px 0px -6% 0px',threshold:.05});
+function watch(){$$('#view [data-r]:not(.in),#view .card:not(.in)').forEach(el=>revObs.observe(el))}
+const prog=$('#prog');let ticking=false;
+function onScroll(){ticking=false;const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${h>0?scrollY/h:0})`;
+ if(RM)return;const art=$('#heroArt');if(art){const y=Math.min(scrollY,innerHeight);art.style.transform=`translateY(${y*.15}px) rotate(${y*.02}deg)`}
+ if(pin&&track&&pin.classList.contains('drive')){const span=pin.offsetHeight-innerHeight;const pp=Math.max(0,Math.min(1,-pin.getBoundingClientRect().top/span));track.scrollLeft=pp*(track.scrollWidth-track.clientWidth)}}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener('resize',onScroll);
+
+route();
+try{if('serviceWorker' in navigator&&location.protocol!=='file:'&&window.self===window.top){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}}catch(e){}
+}
+</script>
+</body>
+</html>

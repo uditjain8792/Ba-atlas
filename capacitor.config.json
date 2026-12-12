@@ -1,0 +1,8 @@
+{
+  "appId": "com.baatlas.app",
+  "appName": "BA Atlas",
+  "webDir": "www",
+  "backgroundColor": "#00463c",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "always" }
+}

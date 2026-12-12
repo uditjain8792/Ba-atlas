@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BA Atlas</string>
+    <string name="title_activity_main">BA Atlas</string>
+    <string name="package_name">com.baatlas.app</string>
+    <string name="custom_url_scheme">com.baatlas.app</string>
+</resources>
