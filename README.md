@@ -1,5 +1,7 @@
 # BA Atlas
 
+**Live app:** https://uditjain8792.github.io/Ba-atlas/
+
 An animated, scroll-driven study app for business analysis concepts, based on the ideas in the BABOK® Guide v3.
 One codebase ships in three forms:
 
@@ -45,7 +47,15 @@ When you change files, bump `VERSION` in `src/sw.js` so installed copies update.
 
 ## Deploy the web app / PWA
 
-Upload the contents of `www/` to any static host (GitHub Pages, Netlify, Vercel, S3 and so on). It must be served over HTTPS for the app to install and work offline.
+The live site is served by GitHub Pages from the `gh-pages` branch, which holds the contents of `www/`. After changing `src/`, run:
+
+```bash
+npm run deploy   # builds www/, commits it, and pushes it to gh-pages
+```
+
+Then push `main` as usual. Changes appear on the site within a minute or two. Bump `VERSION` in `src/sw.js` so installed copies pick up the update.
+
+`www/` also works on any other static host (Netlify, Vercel, S3 and so on). It must be served over HTTPS for the app to install and work offline.
 
 ## Android
 

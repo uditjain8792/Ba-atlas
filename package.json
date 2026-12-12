@@ -8,7 +8,8 @@
     "icons": "node scripts/icons.cjs",
     "serve": "node scripts/build.mjs && npx --yes serve www -l 5173",
     "android": "node scripts/build.mjs && npx cap sync android && npx cap open android",
-    "ios": "node scripts/build.mjs && npx cap sync ios && npx cap open ios"
+    "ios": "node scripts/build.mjs && npx cap sync ios && npx cap open ios",
+    "deploy": "node scripts/build.mjs && git add www && (git diff --cached --quiet || git commit -m \"Build www\") && git subtree push --prefix www origin gh-pages"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
